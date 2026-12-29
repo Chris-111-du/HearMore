@@ -1,46 +1,73 @@
-# HearMore
+<p align="center">
+  <img src="assets/cover.svg" alt="HearMore · 同一句话，多听懂一点。适用于 Codex 的中文语音反馈技能" width="100%">
+</p>
 
-**同一句话，多听懂一点。**
+<p align="center">
+  <img src="assets/stack.svg" alt="实验预览 · Python 3.10+ · Qwen Audio · MIT License" width="448">
+</p>
 
-A Codex skill that combines voice cues with confirmed preferences to interpret Chinese feedback.
+<p align="center">
+  <strong>说话时，让 Codex 听懂重音。打字时，让它记得你确认过的偏好。</strong><br>
+  <sub>A Codex skill that uses voice cues and confirmed preferences to interpret Chinese feedback.</sub>
+</p>
 
-假设你让 Codex 改三个地方，预览却只改了一处。你说「你就这么改啊？」。重读「就」时，你可能想核对还有什么没改。重读「这么」时，你可能想问为什么用这种方法。HearMore 把转写、声音线索和已确认的偏好交给 Codex，由它对照实际任务回答。语气无法授权写文件、提交代码或对外发送。
+<p align="center">
+  <a href="#一分钟体验">一分钟体验</a> · <a href="#接入-codex">安装</a> · <a href="#语音与隐私">语音与隐私</a> · <a href="references/evaluation.md">评测</a>
+</p>
 
-**实验预览。** 离线示例只演示判断流程。真机收音、Qwen 在线识别、语气是否能减少返工还需实测。文字模式只复用确认过的偏好，不推断打字时的声音。
+## 「你就这么改啊？」重音落在哪儿？
 
-## 先花一分钟试一下
+你让 Codex 改三处，预览里只变了一处。你是在问还有哪里没改，还是在问为什么这样改？
+
+<p align="center">
+  <img src="assets/scope.svg" width="390" alt="重读「就」，先问范围。要先核对哪几处还没改吗？">
+  <img src="assets/method.svg" width="390" alt="重读「这么」，先问方法。要先解释为什么这样改吗？">
+</p>
+
+**重音示意**　HearMore 把转写、可能的重音和已确认的偏好交给 Codex，由它结合任务选择追问的重点。语气不会授予修改、提交或发布的权限。
+
+## 一分钟体验
+
+用 Python 3.10+ 在 macOS 或 Linux 上运行。离线演示使用模拟语音，无需麦克风、API Key 或第三方依赖。
 
 ```bash
 git clone https://github.com/Chris-111-du/HearMore.git
 cd HearMore
-```
-
-在项目根目录使用 Python 3.10+。目标环境是 macOS 上的本地 Codex，离线演示也可在 Linux 上运行。演示不需要额外依赖、麦克风或 API Key。
-
-```bash
 python3 -IB scripts/rb.py demo | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
 print("模拟语音反馈", d["first"]["evidence"]["text"])
-print("用户确认", d["correction"])
-print("再次打字", d["before"]["evidence"]["text"])
-print("纠正前", d["before"]["decision"]["action"])
-print("纠正后", d["after"]["decision"]["action"])
+print("你确认的偏好", d["correction"])
+for step in ("before", "after"):
+    print(step, d[step]["evidence"]["text"], d[step]["decision"]["action"])
 '
 ```
 
-同一句「这就算改完了？」从 `clarify`（先问清楚）变为 `explain`（优先核对范围）。演示用完会删除临时记忆。你也可以单独试试这两句，检查输出中的 `decision.action`。
+> **你确认了一个习惯**　「以后我这样反问，先列已改和遗漏项。」
+
+下次你打出同一句话，HearMore 给 Codex 的建议就变了。
+
+| 文字反馈 | 确认偏好前 | 确认偏好后 |
+| --- | --- | --- |
+| 这就算改完了？ | `clarify` 先问你想核对什么 | `explain` 先列已改和遗漏项 |
+
+演示结束后临时记忆会被删除。文字模式只能参考已确认的习惯，听不到你此刻的语气。
+
+<details>
+<summary><strong>再试两句文字反馈</strong></summary>
 
 ```bash
 python3 -IB scripts/rb.py text '把标题改成蓝色，先别动'
 python3 -IB scripts/rb.py text '把标题改成 18px 会不会太小'
 ```
 
-预期分别是 `stop` 和 `explain`。这是给宿主的首步建议，脚本没有修改项目的工具。
+查看输出里的 `decision.action`。第一句应为 `stop`，第二句应为 `explain`。两条命令都不会修改项目。
 
-## 在本地 Codex 中试用
+</details>
 
-审阅源码后，从包含 `SKILL.md` 的项目根目录运行下方命令。它只在目标路径不存在时创建个人目录链接，需保留当前项目路径。
+## 接入 Codex
+
+审阅源码后，在 HearMore 仓库根目录运行以下命令。它会创建一个指向当前目录的链接，已有同名安装时会跳过。创建后请保留原目录。
 
 ```bash
 mkdir -p "$HOME/.agents/skills"
@@ -52,28 +79,33 @@ else
 fi
 ```
 
-在目标项目中显式输入 `$hearmore demo`。若已通过其他方式安装同名版本，先确认调用的是哪一份。参考 [Codex 的加载路径与调用方式](https://developers.openai.com/codex/skills/)。
+回到你正在处理的项目，在本地 Codex 中输入 `$hearmore demo`。如果安装过其他版本，先核对[加载路径](https://developers.openai.com/codex/skills/)。
 
-| 入口 | 用途 |
-|---|---|
-| `$hearmore doctor` | 检查本地依赖、凭据是否已配置、设备可见性。不会验证云端鉴权。 |
-| `$hearmore text 这就算改完了？` | 结合当前项目的偏好理解文字，不开麦。 |
-| `$hearmore practice` | 需先完成语音配置并授权。原声会上传，结果只用于检查，不进入个人基线。 |
-| `$hearmore` | 在明确请求并获准后录制一句，停顿约一秒结束。 |
-| `$hearmore memory` | 查看可见偏好。保存、忘记和清空见[记忆说明](references/memory.md)。 |
+| 在 Codex 中输入 | 会发生什么 |
+| --- | --- |
+| `$hearmore demo` | 体验一次模拟语音纠正如何影响后续文字反馈 |
+| `$hearmore text 这就算改完了？` | 结合当前项目的偏好理解文字，不开麦 |
+| `$hearmore doctor` | 检查本地依赖、设备和凭据配置，不验证云端鉴权 |
+| `$hearmore practice` | 配置并授权后试录一句，原声会上传，不触发任务或学习 |
+| `$hearmore` | 配置并授权后录制一句反馈，停顿约一秒结束 |
+| `$hearmore memory` | 查看当前可用的偏好，支持[保存、忘记和清空](references/memory.md) |
 
-## 使用真实声音之前
+## 语音与隐私
 
-1. 先运行 `python3 -IB scripts/rb.py doctor`，再按[本地设置](references/setup.md)在个人终端准备音频依赖和北京地域工作空间。不要把 API Key 粘贴到对话、代码、Issue 或日志。
-2. 录音和本地学习默认关闭，分别授权。开始录音前确认周围没有其他人的声音或敏感信息。获得音频授权后，录音分片会通过网络发给北京地域的 `qwen-audio-3.1-realtime-flash`，可能产生费用。转写和分析结果会进入当前 Codex 会话。
-3. 先用试录确认转写。语气线索可能错误，录音过短、噪声和长停顿也可能导致误判。取消或关闭授权不能收回已发送的音频。用户不必为体验语音开启学习。
-4. 开启学习后，本机用 SQLite 保存声学统计、短期反馈编号和确认过的偏好。程序不把原音或整段转写存入偏好库。关掉学习不会自动清除旧记录。应用没有说话人身份识别能力。
+**录音和本地学习默认关闭，分别授权。** 真机收音以 macOS 上的本地 Codex 为目标环境。先运行 `$hearmore doctor`，再按[语音设置指南](references/setup.md)配置麦克风、依赖和千问北京地域工作空间。
 
-参考 [Qwen Audio WebSocket](https://help.aliyun.com/zh/model-studio/audio-realtime-websocket-access) 及[服务端事件](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-server-events)。
+- **原声去向**　授权后，音频分片会发送至北京地域的 `qwen-audio-3.1-realtime-flash`，可能产生费用。转写和声音线索会进入当前 Codex 会话。取消无法收回已发出的分片。
+- **本地记忆**　无需开启学习也能使用语音。开启学习后，本机 SQLite 保存声学统计、短期反馈编号和确认过的偏好。偏好库不保存原音或整段转写。关闭学习会保留旧记录。
+- **使用边界**　不支持说话人身份识别。录音前先确认周围没有其他人的声音或敏感信息。请勿在聊天、仓库、Issue 或日志中粘贴密钥。
 
-## 开发验证
+建议先试录一句，确认转写结果。噪声、长停顿或录音过短都可能导致误判。当前是实验预览版，真机收音、Qwen 在线识别效果，以及能否减少返工仍需实测。
 
-从项目根目录运行。第一段命令会安装测试依赖，测试本身不访问外部模型、不录音。不要仅用根目录默认的 unittest 自动发现，可能发现零项。
+## 开发与评测
+
+<details>
+<summary><strong>运行离线测试与合成数据评测</strong></summary>
+
+在仓库根目录运行。安装依赖需要联网，测试本身不调用外部模型或麦克风。请在 `scripts` 目录下运行测试。在根目录直接运行 `unittest` 可能找不到任何用例。
 
 ```bash
 python3 -m venv .venv
@@ -82,8 +114,8 @@ python3 -m venv .venv
 python3 -IB scripts/evaluate.py demo
 ```
 
-评测演示使用合成数据。详见[四组配对实验](references/evaluation.md)，包括如何单独测量语音信息、个人基线、明确纠正以及历史声学信息的增量。反馈问题时请只提交脱敏后的复现步骤。
+合成数据用来演示评分流程。要测量语音、个人基线和用户纠正各自的贡献，请参考[四组配对实验](references/evaluation.md)。反馈问题时请只提供脱敏后的复现步骤。
 
-## 许可证
+</details>
 
-[MIT](LICENSE)
+[Qwen Audio WebSocket](https://help.aliyun.com/zh/model-studio/audio-realtime-websocket-access) · [服务端事件](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-server-events) · [MIT 许可证](LICENSE)
