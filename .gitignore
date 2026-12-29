@@ -6,6 +6,7 @@ venv/
 .env
 .env.*
 !.env.example
+# Keep local preference databases and audio out of the shared skill.
 *.sqlite*
 *.db
 *.db-*
@@ -19,6 +20,7 @@ venv/
 *.pem
 *.key
 settings.json
+# Personal feedback samples and evaluation outputs
 sample.jsonl
 answers.jsonl
 joined.jsonl

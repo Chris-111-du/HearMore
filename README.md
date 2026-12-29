@@ -7,15 +7,15 @@
 </p>
 
 <p align="center">
-  <strong>说话时，让 Agent 听懂重音。打字时，让它记得你确认过的偏好。</strong><br>
-  <sub>An agent skill that uses voice cues and confirmed preferences to interpret Chinese feedback.</sub>
+  <strong>说话时，让 Agent 听懂你的语言习惯。打字时，让它记得你确认过的偏好。</strong><br>
+  <sub>Help your agent understand how you speak and remember your preferences when you type.</sub>
 </p>
 
 <p align="center">
   <a href="#一分钟体验">一分钟体验</a> · <a href="#接入-agent">安装</a> · <a href="#语音与隐私">语音与隐私</a> · <a href="references/evaluation.md">评测</a>
 </p>
 
-## 「你就这么改啊？」重音落在哪儿？
+## 一句「你就这么改啊？」，两种意思
 
 你让 Agent 改三处，预览里只变了一处。你是在问还有哪里没改，还是在问为什么这样改？
 
@@ -24,7 +24,7 @@
   <img src="assets/method.svg" width="390" alt="重读「这么」，先问方法。要先解释为什么这样改吗？">
 </p>
 
-**重音示意**　HearMore 把转写、可能的重音和已确认的偏好交给 Agent，由它结合任务选择追问的重点。语气不会授予修改、提交或发布的权限。
+图中的波形仅作示意。HearMore 把转写、语气线索和你确认过的语言习惯交给 Agent，帮它判断该先核对范围，还是先解释改法。语气不会授予修改、提交或发布的权限。
 
 ## 一分钟体验
 

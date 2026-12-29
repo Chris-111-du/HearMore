@@ -1,3 +1,4 @@
+# Local voice input for the agent. The offline demo uses only the standard library.
 numpy>=1.26.4,<3
 sounddevice>=0.5.1,<0.6
 websockets>=15.0.1,<17
