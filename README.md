@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cover.svg" alt="HearMore · 同一句话，多听懂一点。适用于 Codex 的中文语音反馈技能" width="100%">
+  <img src="assets/cover.svg" alt="HearMore · 同一句话，多听懂一点。面向 AI Agent 的中文语音反馈技能" width="100%">
 </p>
 
 <p align="center">
@@ -7,24 +7,24 @@
 </p>
 
 <p align="center">
-  <strong>说话时，让 Codex 听懂重音。打字时，让它记得你确认过的偏好。</strong><br>
-  <sub>A Codex skill that uses voice cues and confirmed preferences to interpret Chinese feedback.</sub>
+  <strong>说话时，让 Agent 听懂重音。打字时，让它记得你确认过的偏好。</strong><br>
+  <sub>An agent skill that uses voice cues and confirmed preferences to interpret Chinese feedback.</sub>
 </p>
 
 <p align="center">
-  <a href="#一分钟体验">一分钟体验</a> · <a href="#接入-codex">安装</a> · <a href="#语音与隐私">语音与隐私</a> · <a href="references/evaluation.md">评测</a>
+  <a href="#一分钟体验">一分钟体验</a> · <a href="#接入-agent">安装</a> · <a href="#语音与隐私">语音与隐私</a> · <a href="references/evaluation.md">评测</a>
 </p>
 
 ## 「你就这么改啊？」重音落在哪儿？
 
-你让 Codex 改三处，预览里只变了一处。你是在问还有哪里没改，还是在问为什么这样改？
+你让 Agent 改三处，预览里只变了一处。你是在问还有哪里没改，还是在问为什么这样改？
 
 <p align="center">
   <img src="assets/scope.svg" width="390" alt="重读「就」，先问范围。要先核对哪几处还没改吗？">
   <img src="assets/method.svg" width="390" alt="重读「这么」，先问方法。要先解释为什么这样改吗？">
 </p>
 
-**重音示意**　HearMore 把转写、可能的重音和已确认的偏好交给 Codex，由它结合任务选择追问的重点。语气不会授予修改、提交或发布的权限。
+**重音示意**　HearMore 把转写、可能的重音和已确认的偏好交给 Agent，由它结合任务选择追问的重点。语气不会授予修改、提交或发布的权限。
 
 ## 一分钟体验
 
@@ -45,7 +45,7 @@ for step in ("before", "after"):
 
 > **你确认了一个习惯**　「以后我这样反问，先列已改和遗漏项。」
 
-下次你打出同一句话，HearMore 给 Codex 的建议就变了。
+下次你打出同一句话，HearMore 给 Agent 的建议就变了。
 
 | 文字反馈 | 确认偏好前 | 确认偏好后 |
 | --- | --- | --- |
@@ -65,7 +65,9 @@ python3 -IB scripts/rb.py text '把标题改成 18px 会不会太小'
 
 </details>
 
-## 接入 Codex
+## 接入 Agent
+
+以下示例适用于能从 `~/.agents/skills/` 加载技能、可在本地运行 Python 的 Agent。如果你的工具使用其他技能目录，请按它的安装说明加载 [SKILL.md](SKILL.md) 所在的完整目录。
 
 审阅源码后，在 HearMore 仓库根目录运行以下命令。它会创建一个指向当前目录的链接，已有同名安装时会跳过。创建后请保留原目录。
 
@@ -79,9 +81,9 @@ else
 fi
 ```
 
-回到你正在处理的项目，在本地 Codex 中输入 `$hearmore demo`。如果安装过其他版本，先核对[加载路径](https://developers.openai.com/codex/skills/)。
+回到正在处理的项目，确认 Agent 加载了这份 HearMore。下表以 `$hearmore` 为调用示例，具体写法取决于你使用的工具。
 
-| 在 Codex 中输入 | 会发生什么 |
+| 调用示例 | 会发生什么 |
 | --- | --- |
 | `$hearmore demo` | 体验一次模拟语音纠正如何影响后续文字反馈 |
 | `$hearmore text 这就算改完了？` | 结合当前项目的偏好理解文字，不开麦 |
@@ -92,9 +94,9 @@ fi
 
 ## 语音与隐私
 
-**录音和本地学习默认关闭，分别授权。** 真机收音以 macOS 上的本地 Codex 为目标环境。先运行 `$hearmore doctor`，再按[语音设置指南](references/setup.md)配置麦克风、依赖和千问北京地域工作空间。
+**录音和本地学习默认关闭，分别授权。** 真机录音面向 macOS，需要 Agent 能在本地运行脚本并访问麦克风。先运行 `$hearmore doctor`，再按[语音设置指南](references/setup.md)配置麦克风、依赖和千问北京地域工作空间。
 
-- **原声去向**　授权后，音频分片会发送至北京地域的 `qwen-audio-3.1-realtime-flash`，可能产生费用。转写和声音线索会进入当前 Codex 会话。取消无法收回已发出的分片。
+- **原声去向**　授权后，音频分片会发送至北京地域的 `qwen-audio-3.1-realtime-flash`，可能产生费用。转写和声音线索会进入当前 Agent 会话。取消无法收回已发出的分片。
 - **本地记忆**　无需开启学习也能使用语音。开启学习后，本机 SQLite 保存声学统计、短期反馈编号和确认过的偏好。偏好库不保存原音或整段转写。关闭学习会保留旧记录。
 - **使用边界**　不支持说话人身份识别。录音前先确认周围没有其他人的声音或敏感信息。请勿在聊天、仓库、Issue 或日志中粘贴密钥。
 
