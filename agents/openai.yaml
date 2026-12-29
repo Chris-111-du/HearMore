@@ -1,0 +1,13 @@
+interface:
+  display_name: HearMore
+  short_description: 用原声、语气和已确认的个人表达习惯理解中文反馈，辅助 Codex 选对下一步
+  default_prompt: 使用 $hearmore 检查语音环境与记忆设置，先不要打开麦克风。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  allow_implicit_invocation: false
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
